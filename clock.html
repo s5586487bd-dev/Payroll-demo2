@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Clock In / Out</h2>
+<div class="card">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Employee PIN</label>
+                <input name="pin" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Action</label>
+                <select name="action" class="form-select" required>
+                    <option value="in">Clock In</option>
+                    <option value="out">Clock Out</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Client (required for In)</label>
+                <select name="client_id" class="form-select">
+                    <option value="">-- Select --</option>
+                    {% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Caller ID (simulate)</label>
+                <input name="caller_id" class="form-control" placeholder="215-555-1234">
+            </div>
+            <div class="col-12"><button class="btn btn-success btn-lg">Submit</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

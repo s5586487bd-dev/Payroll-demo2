@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <h2 class="mb-1">Dashboard</h2>
+        <p class="text-muted">Week of {{ week_start }}</p>
+    </div>
+</div>
+
+{% if flags %}
+<div class="card mb-4 border-danger">
+    <div class="card-body">
+        <h5 class="text-danger">Hours Alerts (Under or Over Expected)</h5>
+        <ul class="mb-0">
+            {% for f in flags %}
+            <li>{{ f.employee }} — {{ f.hours }} hrs (expected {{ f.expected }})</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% if open_visits %}
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Currently Clocked In</h5>
+        <ul class="mb-0">
+            {% for v in open_visits %}
+            <li>{{ v.employee.name }} at {{ v.client.name if v.client else 'Unknown' }} since {{ v.clock_in.strftime('%I:%M %p') }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <h5>Weekly Summary</h5>
+        <table class="table table-hover">
+            <thead>
+                <tr><th>Employee</th><th>Hours</th><th>Expected</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for row in weekly_summary %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.hours }}</td>
+                    <td>{{ row.expected }}</td>
+                    <td class="{{ 'status-off' if row.status == 'OFF' else 'status-on' }}">{{ row.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

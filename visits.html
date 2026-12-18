@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Visits</h2>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Employee</label>
+                <select name="employee_id" class="form-select">
+                    <option value="">All Employees</option>
+                    {% for e in employees %}
+                    <option value="{{ e.id }}" {% if selected_employee == e.id %}selected{% endif %}>{{ e.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Client</label>
+                <select name="client_id" class="form-select">
+                    <option value="">All Clients</option>
+                    {% for c in clients %}
+                    <option value="{{ c.id }}" {% if selected_client == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" value="{{ selected_date or '' }}">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-primary me-2">Filter</button>
+                <a href="/visits" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>Employee</th><th>Client</th><th>In</th><th>Out</th><th>Hours</th>
+                    <th>Method</th><th>EVV Status</th><th>Elements</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in visits %}
+                <tr>
+                    <td>{{ v.employee.name }}</td>
+                    <td>{{ v.client.name if v.client else '-' }}
+                        {% if v.client and v.client.is_evv_required %}
+                        <br><span class="badge bg-warning text-dark">EVV Required</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ v.clock_in.strftime('%m/%d %I:%M %p') }}</td>
+                    <td>{{ v.clock_out.strftime('%m/%d %I:%M %p') if v.clock_out else '<span class="text-warning">Open</span>' }}</td>
+                    <td>{{ v.hours }}</td>
+                    <td>{{ v.method }}</td>
+                    <td>
+                        {% if v.client and v.client.is_evv_required %}
+                            {% if v.is_evv_compliant %}
+                                <span class="badge bg-success">Compliant</span>
+                            {% else %}
+                                <span class="badge bg-danger">Missing Data</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if v.client and v.client.is_evv_required and v.evv_elements %}
+                        <small>
+                            Service: {{ '✓' if v.evv_elements.service_type else '✗' }}<br>
+                            Client: {{ '✓' if v.evv_elements.individual_receiving else '✗' }}<br>
+                            Date: {{ '✓' if v.evv_elements.date_of_service else '✗' }}<br>
+                            Location: {{ '✓' if v.evv_elements.location else '✗' }}<br>
+                            Provider: {{ '✓' if v.evv_elements.individual_providing else '✗' }}<br>
+                            Times: {{ '✓' if v.evv_elements.time_begin_end else '✗' }}
+                        </small>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted">No visits found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
