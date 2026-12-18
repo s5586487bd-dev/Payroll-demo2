@@ -1,20 +1,34 @@
-{% extends "base.html" %} {% block content %}
-Dashboard
-Week of {{ week_start }}
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<p>Week starting: {{ week_start }}</p>
 
 {% if flags %}
-Hours Alerts (Under or Over Expected)
-{% for f in flags %}
-{{ f.employee }} — {{ f.hours }} hrs (expected {{ f.expected }})
-{% endfor %}
-{% endif %} {% if open_visits %}
-Currently Clocked In
-{% for v in open_visits %}
-{{ v.employee.name }} at {{ v.client.name if v.client else 'Unknown' }} since {{ v.clock_in.strftime('%I:%M %p') }}
-{% endfor %}
+<div class="alert alert-danger">
+    <strong>Hours Alerts:</strong>
+    <ul>
+    {% for f in flags %}
+        <li>{{ f.employee }}: {{ f.hours }} hrs (expected {{ f.expected }})</li>
+    {% endfor %}
+    </ul>
+</div>
 {% endif %}
-Weekly Summary
-{% for row in weekly_summary %} {% endfor %}
-Employee	Hours	Expected	Status
-{{ row.name }}	{{ row.hours }}	{{ row.expected }}	{{ row.status }}
+
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <thead><tr><th>Employee</th><th>Hours</th><th>Expected</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for row in weekly_summary %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.hours }}</td>
+                    <td>{{ row.expected }}</td>
+                    <td>{{ row.status }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
