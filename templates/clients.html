@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Clients</h2>
+<form method="post" class="mb-3">
+    <input name="name" placeholder="Name" required>
+    <input name="phone" placeholder="Phone">
+    <label><input type="checkbox" name="is_evv_required" checked> EVV</label>
+    <button>Add</button>
+</form>
+<table class="table">
+{% for c in clients %}
+<tr><td>{{ c.name }}</td><td>{{ c.phone or '-' }}</td><td>{{ 'Yes' if c.is_evv_required else 'No' }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}
