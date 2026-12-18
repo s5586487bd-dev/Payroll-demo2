@@ -5,24 +5,37 @@
 .status-on { color: #198754; font-weight: bold; }
 </style>
 
-<h2>Dashboard</h2>
-<p>Week of {{ week_start }}</p>
+<h2>Daily Dashboard</h2>
+<p>Date: {{ today }}</p>
 
 {% if flags %}
 <div class="alert alert-danger">
-    <strong>Hours Alerts:</strong>
+    <strong>Today's Hours Alerts:</strong>
     <ul class="mb-0">
     {% for f in flags %}
-        <li>{{ f.employee }}: {{ f.hours }} hrs (expected {{ f.expected }})</li>
+        <li>{{ f.employee }}: {{ f.hours }} hrs (daily target ~{{ f.expected }})</li>
     {% endfor %}
     </ul>
 </div>
 {% endif %}
 
+{% if open_visits %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5>Currently Clocked In</h5>
+        <ul class="mb-0">
+        {% for v in open_visits %}
+            <li>{{ v.employee.name }} at {{ v.client.name if v.client else 'Unknown' }}</li>
+        {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
 <table class="table">
-    <thead><tr><th>Employee</th><th>Hours</th><th>Expected</th><th>Status</th></tr></thead>
+    <thead><tr><th>Employee</th><th>Hours Today</th><th>Daily Target</th><th>Status</th></tr></thead>
     <tbody>
-    {% for row in weekly_summary %}
+    {% for row in daily_summary %}
         <tr>
             <td>{{ row.name }}</td>
             <td>{{ row.hours }}</td>
