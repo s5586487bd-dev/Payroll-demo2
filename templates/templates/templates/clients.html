@@ -1,0 +1,15 @@
+{% extends "base.html" %} {% block content %}
+Clients
+Client Name *
+Phone (required for EVV)
+Address
+Medicaid ID
+Personal Care
+Auth Hours
+ EVV Required
+Add
+* Required. Phone is required if EVV is checked.
+{% for c in clients %} {% endfor %}
+Name	Phone	Medicaid	EVV	Service	
+{{ c.name }}	{{ c.phone or '-' }}	{{ c.medicaid_id or '-' }}	{{ 'Yes' if c.is_evv_required else 'No' }}	{{ c.service_type }}	Delete
+{% endblock %}
