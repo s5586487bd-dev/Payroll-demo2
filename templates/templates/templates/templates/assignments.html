@@ -1,0 +1,13 @@
+{% extends "base.html" %} {% block content %}
+Assignments (Link Workers to Clients)
+
+Employee
+
+Client
+Expected Hrs/wk
+Notes
+Assign
+{% for a in assignments %} {% endfor %}
+Employee	Client	Expected Hrs	Notes
+{{ a.employee.name }}	{{ a.client.name }}	{{ a.expected_hours_per_week }}	{{ a.notes or '-' }}
+{% endblock %}
