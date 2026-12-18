@@ -1,15 +1,58 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Clients</h2>
-<form method="post" class="mb-3">
-    <input name="name" placeholder="Name" required>
-    <input name="phone" placeholder="Phone">
-    <label><input type="checkbox" name="is_evv_required" checked> EVV</label>
-    <button>Add</button>
-</form>
-<table class="table">
-{% for c in clients %}
-<tr><td>{{ c.name }}</td><td>{{ c.phone or '-' }}</td><td>{{ 'Yes' if c.is_evv_required else 'No' }}</td></tr>
-{% endfor %}
-</table>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-3"><input name="name" class="form-control" placeholder="Client Name *" required></div>
+            <div class="col-md-2"><input name="phone" class="form-control" placeholder="Phone (required for EVV)"></div>
+            <div class="col-md-3"><input name="address" class="form-control" placeholder="Address"></div>
+            <div class="col-md-2"><input name="medicaid_id" class="form-control" placeholder="Medicaid ID"></div>
+            <div class="col-md-2"><input name="service_type" class="form-control" value="Personal Care"></div>
+            <div class="col-md-2"><input name="authorized_weekly_hours" type="number" step="0.5" class="form-control" placeholder="Auth Hours"></div>
+            <div class="col-md-2 form-check mt-4">
+                <input type="checkbox" name="is_evv_required" class="form-check-input" id="evv" checked>
+                <label class="form-check-label" for="evv">EVV Required</label>
+            </div>
+            <div class="col-md-1"><button class="btn btn-primary">Add</button></div>
+        </form>
+        <small class="text-muted">* Required. Phone is required if EVV is checked.</small>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Medicaid ID</th>
+                    <th>Service Type</th>
+                    <th>Auth Hours</th>
+                    <th>EVV</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in clients %}
+                <tr>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.phone or '-' }}</td>
+                    <td>{{ c.address or '-' }}</td>
+                    <td>{{ c.medicaid_id or '-' }}</td>
+                    <td>{{ c.service_type or '-' }}</td>
+                    <td>{{ c.authorized_weekly_hours or 0 }}</td>
+                    <td>{{ 'Yes' if c.is_evv_required else 'No' }}</td>
+                    <td>
+                        <form method="post" action="/client/{{ c.id }}/delete" onsubmit="return confirm('Delete this client?');" style="display:inline;">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
