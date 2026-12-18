@@ -5,15 +5,15 @@
 .status-on { color: #198754; font-weight: bold; }
 </style>
 
-<h2>Daily Dashboard</h2>
-<p>Date: {{ today }}</p>
+<h2>Dashboard</h2>
+<p>Today: {{ today }} | Week of {{ week_start }}</p>
 
 {% if flags %}
 <div class="alert alert-danger">
-    <strong>Today's Hours Alerts:</strong>
+    <strong>Hours Alerts:</strong>
     <ul class="mb-0">
     {% for f in flags %}
-        <li>{{ f.employee }}: {{ f.hours }} hrs (daily target ~{{ f.expected }})</li>
+        <li>{{ f.employee }} — Today: {{ f.daily }} hrs (target {{ f.daily_target }}) | Week: {{ f.weekly }} hrs (target {{ f.weekly_target }})</li>
     {% endfor %}
     </ul>
 </div>
@@ -25,26 +25,49 @@
         <h5>Currently Clocked In</h5>
         <ul class="mb-0">
         {% for v in open_visits %}
-            <li>{{ v.employee.name }} at {{ v.client.name if v.client else 'Unknown' }}</li>
+            <li>{{ v.employee.name }} at {{ v.client.name if v.client else 'Unknown' }} since {{ v.clock_in.strftime('%I:%M %p') }}</li>
         {% endfor %}
         </ul>
     </div>
 </div>
 {% endif %}
 
-<table class="table">
-    <thead><tr><th>Employee</th><th>Hours Today</th><th>Daily Target</th><th>Status</th></tr></thead>
-    <tbody>
-    {% for row in daily_summary %}
-        <tr>
-            <td>{{ row.name }}</td>
-            <td>{{ row.hours }}</td>
-            <td>{{ row.expected }}</td>
-            <td class="{{ 'status-off' if row.status == 'OFF' else 'status-on' }}">
-                {% if row.hours < row.expected %}UNDER{% elif row.hours > row.expected %}OVER{% else %}ON TARGET{% endif %}
-            </td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
+<div class="row">
+    <div class="col-md-6">
+        <h4>Today</h4>
+        <table class="table table-sm">
+            <thead><tr><th>Employee</th><th>Hours</th><th>Target</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for row in daily_summary %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.hours }}</td>
+                    <td>{{ row.target }}</td>
+                    <td class="{{ 'status-off' if row.status == 'OFF' else 'status-on' }}">
+                        {% if row.hours < row.target %}UNDER{% elif row.hours > row.target %}OVER{% else %}OK{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <h4>This Week</h4>
+        <table class="table table-sm">
+            <thead><tr><th>Employee</th><th>Hours</th><th>Target</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for row in weekly_summary %}
+                <tr>
+                    <td>{{ row.name }}</td>
+                    <td>{{ row.hours }}</td>
+                    <td>{{ row.target }}</td>
+                    <td class="{{ 'status-off' if row.status == 'OFF' else 'status-on' }}">
+                        {% if row.hours < row.target %}UNDER{% elif row.hours > row.target %}OVER{% else %}OK{% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
