@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Payroll</h2>
+<p>Total: ${{ total_pay }}</p>
+<a href="/export/clean_payroll" class="btn btn-success">Download Clean Payroll File</a>
+<table class="table">
+{% for p in payroll_data %}
+<tr><td>{{ p.name }}</td><td>{{ p.hours }} hrs</td><td>${{ p.pay }}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}
