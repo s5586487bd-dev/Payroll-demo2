@@ -1,32 +1,48 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+.status-off { color: #dc3545; font-weight: bold; }
+.status-on { color: #198754; font-weight: bold; }
+</style>
+
 <h2>Dashboard</h2>
-<p>Week starting: {{ week_start }}</p>
+<p class="text-muted">Week of {{ week_start }}</p>
 
 {% if flags %}
-<div class="alert alert-danger">
-    <strong>Hours Alerts:</strong>
-    <ul>
-    {% for f in flags %}
-        <li>{{ f.employee }}: {{ f.hours }} hrs (expected {{ f.expected }})</li>
-    {% endfor %}
-    </ul>
+<div class="card mb-4 border-danger">
+    <div class="card-body">
+        <h5 class="text-danger">Hours Alerts (Under or Over Expected)</h5>
+        <ul class="mb-0">
+            {% for f in flags %}
+            <li><strong>{{ f.employee }}</strong> — {{ f.hours }} hrs (expected {{ f.expected }})</li>
+            {% endfor %}
+        </ul>
+    </div>
 </div>
 {% endif %}
 
 <div class="card">
     <div class="card-body">
-        <table class="table">
-            <thead><tr><th>Employee</th><th>Hours</th><th>Expected</th><th>Status</th></tr></thead>
+        <h5>Weekly Summary</h5>
+        <table class="table table-hover">
+            <thead>
+                <tr><th>Employee</th><th>Hours</th><th>Expected</th><th>Status</th></tr>
+            </thead>
             <tbody>
-            {% for row in weekly_summary %}
+                {% for row in weekly_summary %}
                 <tr>
                     <td>{{ row.name }}</td>
                     <td>{{ row.hours }}</td>
                     <td>{{ row.expected }}</td>
-                    <td>{{ row.status }}</td>
+                    <td class="{{ 'status-off' if row.status == 'OFF' else 'status-on' }}">
+                        {% if row.status == 'OFF' %}
+                            {% if row.hours < row.expected %}UNDER{% else %}OVER{% endif %}
+                        {% else %}
+                            ON TARGET
+                        {% endif %}
+                    </td>
                 </tr>
-            {% endfor %}
+                {% endfor %}
             </tbody>
         </table>
     </div>
