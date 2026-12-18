@@ -1,0 +1,16 @@
+{% extends "base.html" %} {% block content %}
+Manual Timesheets (Override Digital Clock)
+Employee 
+{{ e.name }}
+Week Starting 
+mm/dd/yyyy
+File No file chosen
+Notes 
+Reason for override
+Upload Manual Sheet
+Uploaded Sheets
+{% for s in sheets %} {% else %} {% endfor %}
+Employee	File	Week	Uploaded	Notes
+{{ s.employee.name }}	{{ s.filename }}	{{ s.overrides_week_start or '-' }}	{{ s.uploaded_at.strftime('%m/%d %I:%M %p') }}	{{ s.notes or '-' }}
+None yet
+{% endblock %}
