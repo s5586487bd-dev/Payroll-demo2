@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Manual Timesheets</h2>
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="row g-3">
+            <div class="col-md-3">
+                <select name="employee_id" class="form-select" required>
+                    {% for e in employees %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3"><input type="date" name="week_start" class="form-control"></div>
+            <div class="col-md-3"><input type="file" name="sheet" class="form-control" required></div>
+            <div class="col-md-3"><input name="notes" class="form-control" placeholder="Notes"></div>
+            <div class="col-12"><button class="btn btn-primary">Upload</button></div>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <thead><tr><th>Employee</th><th>File</th><th>Week</th><th>Notes</th></tr></thead>
+            <tbody>
+                {% for s in sheets %}
+                <tr>
+                    <td>{{ s.employee.name }}</td>
+                    <td>{{ s.filename }}</td>
+                    <td>{{ s.overrides_week_start or '-' }}</td>
+                    <td>{{ s.notes or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
