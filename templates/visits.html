@@ -5,25 +5,57 @@
     <div class="card-body">
         <table class="table table-sm">
             <thead>
-                <tr><th>Employee</th><th>Client</th><th>In</th><th>Out</th><th>Hours</th><th>EVV</th></tr>
+                <tr>
+                    <th>Employee</th>
+                    <th>Client</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Hours</th>
+                    <th>EVV Status</th>
+                    <th>EVV Details</th>
+                </tr>
             </thead>
             <tbody>
                 {% for v in visits %}
                 <tr>
                     <td>{{ v.employee.name }}</td>
-                    <td>{{ v.client.name if v.client else '-' }}</td>
+                    <td>
+                        {{ v.client.name if v.client else '-' }}
+                        {% if v.client and v.client.is_evv_required %}
+                        <br><span class="badge bg-warning text-dark">EVV Required</span>
+                        {% endif %}
+                    </td>
                     <td>{{ v.clock_in.strftime('%m/%d %I:%M %p') }}</td>
                     <td>{{ v.clock_out.strftime('%m/%d %I:%M %p') if v.clock_out else 'Open' }}</td>
                     <td>{{ v.hours }}</td>
                     <td>
                         {% if v.client and v.client.is_evv_required %}
-                            {% if v.is_evv_compliant %}<span class="badge bg-success">Compliant</span>
-                            {% else %}<span class="badge bg-danger">Missing</span>{% endif %}
-                        {% else %}N/A{% endif %}
+                            {% if v.is_evv_compliant %}
+                                <span class="badge bg-success">Compliant</span>
+                            {% else %}
+                                <span class="badge bg-danger">Missing Data</span>
+                            {% endif %}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if v.client and v.client.is_evv_required and v.evv_elements %}
+                        <small>
+                            Service: {{ v.service_type or v.client.service_type or '—' }} {{ '✓' if v.evv_elements.service_type else '✗' }}<br>
+                            Client: {{ v.client.name }} {{ '✓' if v.evv_elements.individual_receiving else '✗' }}<br>
+                            Date: {{ v.clock_in.strftime('%m/%d/%Y') }} {{ '✓' if v.evv_elements.date_of_service else '✗' }}<br>
+                            Location: {{ 'Verified' if v.location_verified else 'Not verified' }} {{ '✓' if v.evv_elements.location else '✗' }}<br>
+                            Provider: {{ v.employee.name }} {{ '✓' if v.evv_elements.individual_providing else '✗' }}<br>
+                            Times: {{ v.clock_in.strftime('%I:%M %p') }} – {{ v.clock_out.strftime('%I:%M %p') if v.clock_out else 'Open' }} {{ '✓' if v.evv_elements.time_begin_end else '✗' }}
+                        </small>
+                        {% else %}
+                            —
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="6" class="text-center">No visits yet</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">No visits yet</td></tr>
                 {% endfor %}
             </tbody>
         </table>
