@@ -1,0 +1,20 @@
+{% extends "base.html" %} {% block content %}
+Visits
+Employee 
+All Employees
+Client 
+All Clients
+Date 
+mm/dd/yyyy
+Filter Clear
+{% for v in visits %} {% else %} {% endfor %}
+Employee	Client	In	Out	Hours	Method	EVV Status	Elements
+{{ v.employee.name }}	{{ v.client.name if v.client else '-' }} {% if v.client and v.client.is_evv_required %}
+EVV Required {% endif %}	{{ v.clock_in.strftime('%m/%d %I:%M %p') }}	{{ v.clock_out.strftime('%m/%d %I:%M %p') if v.clock_out else 'Open' }}	{{ v.hours }}	{{ v.method }}	{% if v.client and v.client.is_evv_required %} {% if v.is_evv_compliant %} Compliant {% else %} Missing Data {% endif %} {% else %} N/A {% endif %}	{% if v.client and v.client.is_evv_required and v.evv_elements %} Service: {{ '✓' if v.evv_elements.service_type else '✗' }}
+Client: {{ '✓' if v.evv_elements.individual_receiving else '✗' }}
+Date: {{ '✓' if v.evv_elements.date_of_service else '✗' }}
+Location: {{ '✓' if v.evv_elements.location else '✗' }}
+Provider: {{ '✓' if v.evv_elements.individual_providing else '✗' }}
+Times: {{ '✓' if v.evv_elements.time_begin_end else '✗' }} {% else %} — {% endif %}
+No visits found
+{% endblock %}
