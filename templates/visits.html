@@ -1,20 +1,32 @@
-{% extends "base.html" %} {% block content %}
-Visits
-Employee 
-All Employees
-Client 
-All Clients
-Date 
-mm/dd/yyyy
-Filter Clear
-{% for v in visits %} {% else %} {% endfor %}
-Employee	Client	In	Out	Hours	Method	EVV Status	Elements
-{{ v.employee.name }}	{{ v.client.name if v.client else '-' }} {% if v.client and v.client.is_evv_required %}
-EVV Required {% endif %}	{{ v.clock_in.strftime('%m/%d %I:%M %p') }}	{{ v.clock_out.strftime('%m/%d %I:%M %p') if v.clock_out else 'Open' }}	{{ v.hours }}	{{ v.method }}	{% if v.client and v.client.is_evv_required %} {% if v.is_evv_compliant %} Compliant {% else %} Missing Data {% endif %} {% else %} N/A {% endif %}	{% if v.client and v.client.is_evv_required and v.evv_elements %} Service: {{ '✓' if v.evv_elements.service_type else '✗' }}
-Client: {{ '✓' if v.evv_elements.individual_receiving else '✗' }}
-Date: {{ '✓' if v.evv_elements.date_of_service else '✗' }}
-Location: {{ '✓' if v.evv_elements.location else '✗' }}
-Provider: {{ '✓' if v.evv_elements.individual_providing else '✗' }}
-Times: {{ '✓' if v.evv_elements.time_begin_end else '✗' }} {% else %} — {% endif %}
-No visits found
+{% extends "base.html" %}
+{% block content %}
+<h2>Visits</h2>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead>
+                <tr><th>Employee</th><th>Client</th><th>In</th><th>Out</th><th>Hours</th><th>EVV</th></tr>
+            </thead>
+            <tbody>
+                {% for v in visits %}
+                <tr>
+                    <td>{{ v.employee.name }}</td>
+                    <td>{{ v.client.name if v.client else '-' }}</td>
+                    <td>{{ v.clock_in.strftime('%m/%d %I:%M %p') }}</td>
+                    <td>{{ v.clock_out.strftime('%m/%d %I:%M %p') if v.clock_out else 'Open' }}</td>
+                    <td>{{ v.hours }}</td>
+                    <td>
+                        {% if v.client and v.client.is_evv_required %}
+                            {% if v.is_evv_compliant %}<span class="badge bg-success">Compliant</span>
+                            {% else %}<span class="badge bg-danger">Missing</span>{% endif %}
+                        {% else %}N/A{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">No visits yet</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
