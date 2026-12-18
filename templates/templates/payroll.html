@@ -1,0 +1,27 @@
+{% extends "base.html" %} {% block content %}
+Payroll & Direct Deposit
+Week of {{ week_start }} to {{ week_end }}
+
+Download Full Payroll CSV Download Clean Payroll File (for Gusto/ADP/etc.)
+{% for row in payroll_data %}
+{{ row.name }}
+Hours: {{ row.hours }} / Expected: {{ row.expected }}
+
+Rate: ${{ row.rate }}   Gross: ${{ row.pay }}
+
+Bank: {{ row.bank }}
+
+{% if row.payment %}
+EFT Recorded
+# {{ row.payment.eft_number or 'N/A' }}
+Sent: {{ row.payment.sent_date.strftime('%Y-%m-%d') if row.payment.sent_date else 'Pending' }}
+Status: {{ row.payment.status }}
+{% else %}
+EFT Number
+
+mm/dd/yyyy
+Record EFT / Payment
+{% endif %}
+{% endfor %}
+Total Gross This Week: ${{ total_pay }}
+{% endblock %}
