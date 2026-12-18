@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Clock In / Out</h2>
+<form method="post">
+    <input name="pin" placeholder="PIN" required><br><br>
+    <select name="client_id">
+        <option value="">Select Client</option>
+        {% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select><br><br>
+    <button name="action" value="in">Clock In</button>
+    <button name="action" value="out">Clock Out</button>
+</form>
+{% endblock %}
