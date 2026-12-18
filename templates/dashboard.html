@@ -1,0 +1,21 @@
+templates/dashboard.html
+{% extends "base.html" %} {% block content %}
+Dashboard
+Week of {{ week_start }}
+
+{% if flags %}
+Hours Alerts (Under or Over Expected)
+{% for f in flags %}
+{{ f.employee }} — {{ f.hours }} hrs (expected {{ f.expected }})
+{% endfor %}
+{% endif %} {% if open_visits %}
+Currently Clocked In
+{% for v in open_visits %}
+{{ v.employee.name }} at {{ v.client.name if v.client else 'Unknown' }} since {{ v.clock_in.strftime('%I:%M %p') }}
+{% endfor %}
+{% endif %}
+Weekly Summary
+{% for row in weekly_summary %} {% endfor %}
+Employee	Hours	Expected	Status
+{{ row.name }}	{{ row.hours }}	{{ row.expected }}	{{ row.status }}
+{% endblock %}
